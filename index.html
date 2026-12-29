@@ -1,1213 +1,837 @@
 <!DOCTYPE html>
-<html lang="bn" data-theme="dark">
+<html lang="bn">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
-  <title>BoliType — Bangla & English Voice + SMS</title>
+  <title>Smart Voice Keyboard — Always On</title>
   <link rel="manifest" href="manifest.json" />
   <style>
     :root {
-      --bg: #0b1120;
-      --surface: #131c31;
-      --surface-2: #1e293b;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card2: #273449;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #22c55e;
-      --accent-glow: rgba(34, 197, 94, 0.3);
-      --primary: #38bdf8;
+      --accent2: #3b82f6;
       --danger: #ef4444;
-      --danger-glow: rgba(239, 68, 68, 0.35);
-      --border: rgba(148, 163, 184, 0.16);
-      --radius: 18px;
-      --nav-height: 68px;
+      --border: #334155;
+      --wa: #25d366;
+      --sms: #f59e0b;
     }
 
-    [data-theme="light"] {
-      --bg: #f1f5f9;
-      --surface: #ffffff;
-      --surface-2: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --accent: #16a34a;
-      --accent-glow: rgba(22, 163, 74, 0.25);
-      --primary: #0284c7;
-      --danger: #dc2626;
-      --danger-glow: rgba(220, 38, 38, 0.25);
-      --border: rgba(15, 23, 42, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Noto Sans Bengali", "Segoe UI", sans-serif;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100dvh;
-      display: flex;
-      justify-content: center;
-      padding-bottom: calc(var(--nav-height) + 16px);
-      transition: background 0.25s, color 0.25s;
-    }
-
-    .app-shell {
-      width: 100%;
-      max-width: 760px;
-      display: flex;
-      flex-direction: column;
-      padding: 14px;
-      gap: 14px;
-    }
-
-    /* Top Header */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 12px 16px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent), var(--primary));
-      display: grid;
-      place-items: center;
-      font-size: 1.2rem;
-      color: #052e16;
-      font-weight: 800;
-    }
-
-    .brand-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      line-height: 1.2;
-    }
-
-    .brand-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .topbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Language Pill Switcher */
-    .lang-pill {
-      display: inline-flex;
-      background: var(--surface-2);
-      border-radius: 999px;
-      padding: 3px;
-      border: 1px solid var(--border);
-    }
-
-    .lang-pill button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .lang-pill button.active {
-      background: var(--primary);
-      color: #082f49;
-    }
-
-    .icon-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      font-size: 1rem;
-    }
-
-    /* Views */
-    .view {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-      animation: fadeIn 0.2s ease;
-    }
-
-    .view.active {
-      display: flex;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
+      min-height: 100vh;
       padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    /* Voice Studio Hero */
-    .voice-hero {
-      align-items: center;
-      text-align: center;
-      padding: 24px 16px;
+    h1 { margin: 0; font-size: 1.25rem; }
+    .sub { color: var(--muted); font-size: .85rem; margin-top: -6px; }
+
+    .controls {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
     }
 
-    .mic-wrapper {
-      position: relative;
-      width: 96px;
-      height: 96px;
-      display: grid;
-      place-items: center;
+    select, button {
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      font-size: .92rem;
+      cursor: pointer;
+      font-family: inherit;
     }
-
-    .mic-ring {
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--accent-glow);
-      opacity: 0;
-      transform: scale(0.9);
-      pointer-events: none;
-    }
-
-    .listening .mic-ring {
-      background: var(--danger-glow);
-      animation: pulseRing 1.5s infinite;
-    }
-
-    @keyframes pulseRing {
-      0% { opacity: 0.9; transform: scale(0.95); }
-      100% { opacity: 0; transform: scale(1.45); }
-    }
-
-    .mic-main-btn {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      border: none;
-      background: linear-gradient(135deg, var(--accent), #10b981);
+    select { background: var(--bg); color: var(--text); }
+    button {
+      background: var(--accent);
       color: #052e16;
-      font-size: 2rem;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      box-shadow: 0 10px 25px var(--accent-glow);
-      transition: transform 0.15s, background 0.2s;
-      z-index: 1;
-    }
-
-    .mic-main-btn:active {
-      transform: scale(0.94);
-    }
-
-    .listening .mic-main-btn {
-      background: linear-gradient(135deg, var(--danger), #f97316);
-      color: #fff;
-      box-shadow: 0 10px 25px var(--danger-glow);
-    }
-
-    /* Equalizer Bars */
-    .eq-bars {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      height: 22px;
-      opacity: 0.25;
-    }
-
-    .listening .eq-bars {
-      opacity: 1;
-    }
-
-    .eq-bars span {
-      width: 4px;
-      height: 6px;
-      background: var(--primary);
-      border-radius: 99px;
-      transition: height 0.2s;
-    }
-
-    .listening .eq-bars span {
-      background: var(--danger);
-      animation: eq 0.8s infinite ease-in-out;
-    }
-
-    .listening .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
-    .listening .eq-bars span:nth-child(3) { animation-delay: 0.3s; }
-    .listening .eq-bars span:nth-child(4) { animation-delay: 0.45s; }
-    .listening .eq-bars span:nth-child(5) { animation-delay: 0.2s; }
-
-    @keyframes eq {
-      0%, 100% { height: 6px; }
-      50% { height: 22px; }
-    }
-
-    .status-text {
-      font-size: 0.9rem;
-      color: var(--muted);
-    }
-
-    .interim-box {
-      width: 100%;
-      min-height: 28px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      background: var(--surface-2);
-      color: var(--primary);
-      font-size: 0.95rem;
-      font-style: italic;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .interim-box:empty::before {
-      content: "লাইভ কথা এখানে ভেসে উঠবে...";
-      color: var(--muted);
-      opacity: 0.6;
-      font-style: normal;
-      font-size: 0.85rem;
-    }
-
-    /* Toggles row */
-    .toggles-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      justify-content: center;
-    }
-
-    .chip-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--text);
-      cursor: pointer;
-    }
-
-    .chip-toggle input {
-      accent-color: var(--accent);
-      margin: 0;
-    }
-
-    /* Preview Box & Textarea */
-    .live-preview {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      min-height: 120px;
-      max-height: 200px;
-      overflow-y: auto;
-      font-size: 1.05rem;
-      line-height: 1.65;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .live-preview:empty::before {
-      content: "আপনার বলা কথা এখানে তৈরি হবে। এরপর '✍️ রাইটিং ও SMS' ট্যাবে গিয়ে সরাসরি SMS পাঠাতে বা এডিট করতে পারবেন।";
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    /* Written & SMS View */
-    .sms-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .phone-input-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 8px 12px;
-    }
-
-    .phone-input-wrap span {
-      font-size: 0.85rem;
-      color: var(--muted);
-      white-space: nowrap;
-    }
-
-    .phone-input-wrap input {
-      width: 100%;
+      font-weight: 700;
       border: none;
-      background: transparent;
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
+      transition: transform .08s ease;
     }
+    button:active { transform: scale(.96); }
+    button.recording { background: var(--danger); color: #fff; }
+    button.secondary { background: #334155; color: var(--text); font-weight: 600; }
+    button.blue { background: var(--accent2); color: #fff; }
 
-    .editor-wrap {
-      position: relative;
-    }
+    .status { font-size: .88rem; color: var(--muted); }
+    .status b { color: var(--accent); }
 
-    textarea#writtenEditor {
+    textarea {
       width: 100%;
-      min-height: 230px;
+      min-height: 220px;
       resize: vertical;
       border-radius: 14px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       padding: 14px;
-      padding-bottom: 52px;
       font-size: 1.05rem;
       line-height: 1.65;
       font-family: inherit;
-      outline: none;
-      transition: border-color 0.2s;
     }
 
-    textarea#writtenEditor:focus {
-      border-color: var(--primary);
-    }
-
-    /* Inline Mic Inside Written Editor */
-    .inline-mic-bar {
-      position: absolute;
-      bottom: 10px;
-      right: 10px;
-      left: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .inline-interim {
-      font-size: 0.82rem;
-      color: var(--primary);
-      background: var(--surface);
-      padding: 4px 10px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      max-width: 65%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      opacity: 0;
-      transition: opacity 0.2s;
-    }
-
-    .inline-interim.visible {
-      opacity: 1;
-    }
-
-    .inline-mic-btn {
-      pointer-events: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: none;
-      background: var(--accent);
-      color: #052e16;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      box-shadow: 0 4px 14px var(--accent-glow);
-    }
-
-    .inline-mic-btn.recording {
-      background: var(--danger);
-      color: #fff;
-      box-shadow: 0 4px 14px var(--danger-glow);
-    }
-
-    /* Punctuation & Action Chips */
-    .punct-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .punct-btn {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .punct-btn:active {
-      transform: scale(0.95);
-    }
-
-    .meta-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
+    .interim {
+      min-height: 22px;
       color: var(--muted);
-      flex-wrap: wrap;
-      gap: 6px;
+      font-style: italic;
+      font-size: .92rem;
     }
 
-    /* Buttons */
-    .btn-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-    }
-
-    .btn {
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 0.9rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s, opacity 0.2s;
-    }
-
-    .btn:active { transform: scale(0.97); }
-    .btn-sms { background: #22c55e; color: #052e16; }
-    .btn-wa { background: #10b981; color: #022c22; }
-    .btn-primary { background: var(--primary); color: #082f49; }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.3); }
-
-    /* Saved Notes */
-    .notes-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .note-item {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .note-text {
-      font-size: 0.95rem;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .note-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--muted);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .note-actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    .mini-btn {
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: .78rem;
       padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border-radius: 999px;
+      background: #334155;
       color: var(--text);
-      font-size: 0.78rem;
+      border: 1px solid var(--border);
       cursor: pointer;
     }
+    .chip.on { background: var(--accent); color: #052e16; border-color: transparent; }
 
-    /* Bottom Navigation Bar */
-    .bottom-nav {
+    /* ================= FLOATING HANDS-FREE POPUP ================= */
+    #fab {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      height: var(--nav-height);
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      display: flex;
+      right: 18px;
+      bottom: 18px;
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-size: 26px;
+      display: none;              /* hidden while panel is open */
+      align-items: center;
       justify-content: center;
-      z-index: 50;
-      backdrop-filter: blur(12px);
+      box-shadow: 0 10px 30px rgba(34,197,94,.45);
+      z-index: 9998;
+      cursor: pointer;
+      user-select: none;
+      border: none;
+    }
+    #fab.rec { background: linear-gradient(135deg, #ef4444, #b91c1c); animation: pulse 1.2s infinite; }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239,68,68,.55); }
+      70% { box-shadow: 0 0 0 18px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
     }
 
-    .bottom-nav-inner {
-      width: 100%;
-      max-width: 760px;
+    #panel {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      width: 340px;
+      height: 430px;
+      min-width: 220px;
+      min-height: 90px;
+      max-width: 96vw;
+      max-height: 88vh;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0,0,0,.6);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      resize: none;              /* we implement custom resize */
+    }
+    #panel.collapsed { height: 56px !important; min-height: 56px; }
+    #panel.collapsed .panel-body { display: none; }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: var(--card2);
+      border-bottom: 1px solid var(--border);
+      cursor: move;
+      user-select: none;
+      flex: 0 0 auto;
+      touch-action: none;
+    }
+    .panel-head .dot {
+      width: 10px; height: 10px; border-radius: 50%; background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+      flex: 0 0 auto;
+    }
+    .panel-head .dot.rec { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+    .panel-head h3 { margin: 0; font-size: .92rem; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .panel-head button {
+      background: transparent; color: var(--muted); font-size: 1.05rem;
+      padding: 4px 6px; border: none;
+      border-radius: 8px;
+    }
+    .panel-head button:hover { background: rgba(255,255,255,.08); }
+    .panel-head button.mini { font-size: 1rem; }
+
+    .panel-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1 1 auto;
+      overflow: auto;
+    }
+
+    .modes {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      padding: 6px 10px;
       gap: 6px;
+      flex: 0 0 auto;
     }
-
-    .nav-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 14px;
+    .mode-btn {
+      background: var(--card2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 4px;
+      font-size: .74rem;
+      font-weight: 600;
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 3px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
+      gap: 2px;
     }
-
-    .nav-btn .nav-ico {
-      font-size: 1.25rem;
-      line-height: 1;
+    .mode-btn.active {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #052e16;
+      border-color: transparent;
     }
+    .mode-btn span:first-child { font-size: 1.05rem; }
 
-    .nav-btn.active {
-      background: rgba(56, 189, 248, 0.14);
-      color: var(--primary);
-    }
-
-    /* Toast */
-    .toast {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-20px);
-      background: #0f172a;
-      color: #f8fafc;
+    .panel-textarea {
+      width: 100%;
+      min-height: 70px;
+      flex: 1 1 auto;
+      border-radius: 10px;
       border: 1px solid var(--border);
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.25s ease;
-      z-index: 100;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      background: var(--bg);
+      color: var(--text);
+      padding: 8px;
+      font-size: .92rem;
+      line-height: 1.5;
+      font-family: inherit;
+      resize: none;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    .panel-actions { display: flex; gap: 6px; flex-wrap: wrap; flex: 0 0 auto; }
+    .panel-actions button {
+      flex: 1;
+      min-width: 66px;
+      padding: 8px 6px;
+      font-size: .76rem;
+      border-radius: 9px;
+    }
+
+    .wa { background: var(--wa); color: #fff; }
+    .sms { background: var(--sms); color: #1f1300; }
+    .fb { background: var(--accent2); color: #fff; }
+
+    .hint { font-size: .7rem; color: var(--muted); line-height: 1.35; flex: 0 0 auto; }
+
+    /* ---- Custom resize handle (bottom-right corner) ---- */
+    #resizeHandle {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 26px;
+      height: 26px;
+      cursor: nwse-resize;
+      touch-action: none;
+      z-index: 5;
+      background:
+        linear-gradient(135deg, transparent 0 45%, rgba(148,163,184,.55) 45% 52%, transparent 52% 62%, rgba(148,163,184,.55) 62% 69%, transparent 69%);
+      border-bottom-right-radius: 20px;
+    }
+    #panel.collapsed #resizeHandle { display: none; }
+
+    /* Resize indicator while dragging */
+    body.resizing #panel { outline: 2px dashed var(--accent); outline-offset: 2px; }
+
+    @media (max-width: 420px) {
+      #panel { right: 10px; bottom: 10px; }
     }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
 
-  <div class="app-shell">
-    <!-- Top Header -->
-    <header class="topbar">
-      <div class="brand">
-        <div class="brand-icon">ব</div>
-        <div>
-          <div class="brand-title">BoliType Pro</div>
-          <div class="brand-sub">Bangla &amp; English Voice + SMS</div>
-        </div>
+  <main class="app">
+    <h1>🎙️ Smart Voice Keyboard</h1>
+    <div class="sub">বাংলা + English মিশ্র ভয়েস টাইপিং · ইন্টেলিজেন্ট ফিল্টার</div>
+
+    <div class="controls">
+      <label for="langSelect">ভাষা:</label>
+      <select id="langSelect">
+        <option value="bn-BD">বাংলা (bn-BD)</option>
+        <option value="en-US">English (en-US)</option>
+        <option value="bn-IN">বাংলা (bn-IN)</option>
+        <option value="en-GB">English (en-GB)</option>
+      </select>
+
+      <button id="toggleBtn" type="button">🎤 শুরু করুন</button>
+      <button id="copyBtn" class="secondary" type="button">Copy</button>
+      <button id="clearBtn" class="secondary" type="button">Clear</button>
+    </div>
+
+    <div id="status" class="status">Ready — মাইক্রোফোন চালু করে কথা বলুন।</div>
+    <div id="interim" class="interim"></div>
+    <textarea id="output" placeholder="এখানে আপনার কথা লেখা হয়ে যাবে..."></textarea>
+
+    <div class="chips" id="filterChips">
+      <span class="chip on" data-filter="filler">🧹 ফিলার ফিল্টার</span>
+      <span class="chip on" data-filter="punct">✨ অটো যতিচিহ্ন</span>
+      <span class="chip on" data-filter="dedupe">🔁 রিপিট বাদ</span>
+    </div>
+  </main>
+
+  <!-- Always-on floating popup -->
+  <button id="fab" title="Hands-free voice typing">🎤</button>
+
+  <div id="panel" class="open">
+    <div class="panel-head" id="panelHead">
+      <span class="dot" id="panelDot"></span>
+      <h3>Hands-Free Voice</h3>
+      <button id="panelCollapse" class="mini" type="button" title="ছোট করুন">▁</button>
+      <button id="panelClose" class="mini" type="button" title="বন্ধ">✕</button>
+    </div>
+
+    <div class="panel-body">
+      <div class="modes">
+        <button class="mode-btn active" data-mode="sms"><span>💬</span><span>SMS</span></button>
+        <button class="mode-btn" data-mode="whatsapp"><span>🟢</span><span>WhatsApp</span></button>
+        <button class="mode-btn" data-mode="reply"><span>↩️</span><span>Reply</span></button>
+        <button class="mode-btn" data-mode="post"><span>📝</span><span>Post</span></button>
+        <button class="mode-btn" data-mode="fb"><span>📘</span><span>Facebook</span></button>
+        <button class="mode-btn" data-mode="note"><span>📒</span><span>Note</span></button>
       </div>
 
-      <div class="topbar-actions">
-        <div class="lang-pill" role="group" aria-label="Language switch">
-          <button type="button" id="langBn" class="active" data-lang="bn-BD">বাংলা</button>
-          <button type="button" id="langEn" data-lang="en-US">EN</button>
-        </div>
-        <button type="button" id="themeBtn" class="icon-btn" title="থিম পরিবর্তন">🌙</button>
-      </div>
-    </header>
+      <textarea id="panelOutput" class="panel-textarea" placeholder="কথা বলুন — এখানে লেখা হবে..."></textarea>
 
-    <!-- VIEW 1: VOICE STUDIO -->
-    <section id="viewVoice" class="view active">
-      <div id="voiceHeroCard" class="card voice-hero">
-        <div class="mic-wrapper">
-          <div class="mic-ring"></div>
-          <button id="heroMicBtn" class="mic-main-btn" type="button" aria-label="ভয়েস শুরু করুন">🎤</button>
-        </div>
-
-        <div class="eq-bars" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span>
-        </div>
-
-        <div id="voiceStatus" class="status-text">মাইক্রোফোনে ট্যাপ করে বাংলা বা ইংরেজিতে কথা বলুন</div>
-        <div id="heroInterim" class="interim-box"></div>
-
-        <div class="toggles-row">
-          <label class="chip-toggle">
-            <input type="checkbox" id="voiceCmdToggle" checked />
-            স্মার্ট দাঁড়ি/কমা কমান্ড
-          </label>
-          <label class="chip-toggle">
-            <input type="checkbox" id="autoCopyToggle" />
-            থামলে অটো কপি
-          </label>
-        </div>
+      <div class="panel-actions">
+        <button id="panelMic" class="blue" type="button">🎤 বলুন</button>
+        <button id="panelCopy" class="secondary" type="button">Copy</button>
+        <button id="panelClear" class="secondary" type="button">Clear</button>
+        <button id="panelSend" class="wa" type="button">Send</button>
       </div>
 
-      <div class="card">
-        <div class="meta-row">
-          <strong>তৈরি হওয়া লেখা (Live Preview)</strong>
-          <button type="button" class="mini-btn" id="goToWrittenQuickBtn">✍️ Written / SMS-এ যান →</button>
-        </div>
-        <div id="voicePreview" class="live-preview"></div>
-        <div class="btn-grid">
-          <button type="button" id="voiceCopyBtn" class="btn btn-primary">📋 Copy</button>
-          <button type="button" id="voiceSaveBtn" class="btn btn-secondary">💾 Save</button>
-          <button type="button" id="voiceClearBtn" class="btn btn-danger">🗑 Clear</button>
-        </div>
+      <div class="hint" id="panelHint">
+        SMS মোড: লেখা হয়ে গেলে <b>Send</b> চাপলে SMS অ্যাপ খুলবে।
       </div>
-    </section>
+    </div>
 
-    <!-- VIEW 2: WRITTEN & SMS COMPOSE -->
-    <section id="viewWritten" class="view">
-      <div class="card">
-        <div class="sms-header">
-          <strong>✍️ লিখিত ও SMS কম্পোজার</strong>
-          <span style="font-size: 0.78rem; color: var(--muted);">কথা বললে সরাসরি কার্সরের জায়গায় টাইপ হবে</span>
-        </div>
-
-        <div class="phone-input-wrap">
-          <span>📱 প্রাপক (ঐচ্ছিক):</span>
-          <input type="tel" id="smsPhone" placeholder="017XXXXXXXX (SMS অ্যাপে পাঠানোর জন্য)" />
-        </div>
-
-        <div class="editor-wrap">
-          <textarea id="writtenEditor" placeholder="এখানে টাইপ করুন অথবা নিচের '🎤 ভয়েস টাইপ' বাটনে চাপ দিয়ে বাংলা/ইংরেজিতে কথা বলুন..."></textarea>
-          <div class="inline-mic-bar">
-            <div id="writtenInterim" class="inline-interim"></div>
-            <button type="button" id="writtenMicBtn" class="inline-mic-btn">🎤 ভয়েস টাইপ</button>
-          </div>
-        </div>
-
-        <!-- Quick Punctuation Chips -->
-        <div class="punct-bar">
-          <button type="button" class="punct-btn" data-insert="। ">। দাঁড়ি</button>
-          <button type="button" class="punct-btn" data-insert=", ">, কমা</button>
-          <button type="button" class="punct-btn" data-insert="? ">?</button>
-          <button type="button" class="punct-btn" data-insert="! ">!</button>
-          <button type="button" class="punct-btn" data-insert="&#10;">↵ নতুন লাইন</button>
-          <button type="button" class="punct-btn" id="undoBtn">↩ Undo</button>
-        </div>
-
-        <div class="meta-row">
-          <span id="smsCounter">০ অক্ষর • ০ শব্দ • 1 SMS</span>
-          <span id="activeLangBadge">ভাষা: বাংলা (bn-BD)</span>
-        </div>
-
-        <!-- Send / Share / Action Buttons -->
-        <div class="btn-grid">
-          <button type="button" id="sendSmsBtn" class="btn btn-sms">📩 SMS পাঠান</button>
-          <button type="button" id="sendWaBtn" class="btn btn-wa">💬 WhatsApp</button>
-          <button type="button" id="shareBtn" class="btn btn-primary">📤 Share</button>
-          <button type="button" id="writtenCopyBtn" class="btn btn-secondary">📋 Copy</button>
-          <button type="button" id="writtenSaveBtn" class="btn btn-secondary">💾 Save</button>
-          <button type="button" id="writtenClearBtn" class="btn btn-danger">🗑 Clear</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- VIEW 3: SAVED NOTES -->
-    <section id="viewSaved" class="view">
-      <div class="card">
-        <div class="sms-header">
-          <strong>🗂️ সংরক্ষিত লেখা ও SMS ড্রাফট</strong>
-          <button type="button" id="clearAllNotesBtn" class="mini-btn">সব মুছুন</button>
-        </div>
-        <div id="notesList" class="notes-list"></div>
-      </div>
-    </section>
+    <!-- Custom resize handle -->
+    <div id="resizeHandle" title="সাইজ অ্যাডজাস্ট করুন"></div>
   </div>
 
-  <!-- Bottom Navigation Bar -->
-  <nav class="bottom-nav" aria-label="Primary Navigation">
-    <div class="bottom-nav-inner">
-      <button type="button" class="nav-btn active" data-target="viewVoice">
-        <span class="nav-ico">🎙️</span>
-        <span>ভয়েস</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="viewWritten" id="navWrittenBtn">
-        <span class="nav-ico">✍️</span>
-        <span>Written / SMS</span>
-      </button>
-      <button type="button" class="nav-btn" data-target="viewSaved">
-        <span class="nav-ico">🗂️</span>
-        <span>সেভড নোট</span>
-      </button>
-    </div>
-  </nav>
-
   <script>
+    /* ============================================================
+       SMART VOICE ENGINE
+       ============================================================ */
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const toggleBtn   = document.getElementById("toggleBtn");
+    const copyBtn     = document.getElementById("copyBtn");
+    const clearBtn    = document.getElementById("clearBtn");
+    const langSelect  = document.getElementById("langSelect");
+    const statusEl    = document.getElementById("status");
+    const interimEl   = document.getElementById("interim");
+    const outputEl    = document.getElementById("output");
 
-    // Elements
-    const views = document.querySelectorAll(".view");
-    const navBtns = document.querySelectorAll(".nav-btn");
-    const langBnBtn = document.getElementById("langBn");
-    const langEnBtn = document.getElementById("langEn");
-    const themeBtn = document.getElementById("themeBtn");
-    const toastEl = document.getElementById("toast");
-
-    // Voice View Elements
-    const voiceHeroCard = document.getElementById("voiceHeroCard");
-    const heroMicBtn = document.getElementById("heroMicBtn");
-    const voiceStatus = document.getElementById("voiceStatus");
-    const heroInterim = document.getElementById("heroInterim");
-    const voicePreview = document.getElementById("voicePreview");
-    const voiceCmdToggle = document.getElementById("voiceCmdToggle");
-    const autoCopyToggle = document.getElementById("autoCopyToggle");
-    const goToWrittenQuickBtn = document.getElementById("goToWrittenQuickBtn");
-
-    // Written / SMS Elements
-    const writtenEditor = document.getElementById("writtenEditor");
-    const writtenMicBtn = document.getElementById("writtenMicBtn");
-    const writtenInterim = document.getElementById("writtenInterim");
-    const smsPhone = document.getElementById("smsPhone");
-    const smsCounter = document.getElementById("smsCounter");
-    const activeLangBadge = document.getElementById("activeLangBadge");
-    const undoBtn = document.getElementById("undoBtn");
-
-    // Notes Elements
-    const notesList = document.getElementById("notesList");
-
-    // App State
-    let currentLang = localStorage.getItem("bolitype_lang") || "bn-BD";
-    let currentTheme = localStorage.getItem("bolitype_theme") || "dark";
-    let savedNotes = JSON.parse(localStorage.getItem("bolitype_notes") || "[]");
-    let undoSnapshot = "";
-    let isListening = false;
-    let manualStop = false;
     let recognition = null;
-    let toastTimer = null;
+    let isListening = false;
+    let manualStop  = false;
 
-    // Initialize Theme & Saved Draft
-    function applyTheme(theme) {
-      currentTheme = theme;
-      document.documentElement.setAttribute("data-theme", theme);
-      themeBtn.textContent = theme === "dark" ? "☀️" : "🌙";
-      localStorage.setItem("bolitype_theme", theme);
-    }
-    applyTheme(currentTheme);
+    /* ---------- Intelligent text filters ---------- */
+    const FILTERS = { filler: true, punct: true, dedupe: true };
 
-    themeBtn.addEventListener("click", () => {
-      applyTheme(currentTheme === "dark" ? "light" : "dark");
-    });
+    const FILLER_PATTERNS = [
+      /\b(আমি|আমরা)\s+(এখন|এই|শুধু|জাস্ট)\s+(বলছি|বলছিলাম|কথা বলছি)\b/gi,
+      /\b(হ্যালো|হ্যালো হ্যালো|হাই|ওহে|আরে|শুনুন|শুনো|দেখুন|দেখো)\b[,\s]*/gi,
+      /\b(উম+|হুম+|আঃ|ওঃ|আহ+|হা+|ইয়ে|মানে|মতলব|মনে হয়|কি জানি|ইশ|ওকে|ঠিক আছে)\b[,\s]*/gi,
+      /\b(you know|like|um+|uh+|hmm+|well|so|actually|basically|i mean|sort of|kind of|okay|ok)\b[,\s]*/gi,
+      /\b(বলতে চাচ্ছি|বলতে চাই|যেটা বলছিলাম|যা বলছিলাম|এই যে)\b[,\s]*/gi
+    ];
 
-    // Load Draft
-    writtenEditor.value = localStorage.getItem("bolitype_draft") || "";
-    syncPreviewAndCounters();
+    function isBangla(s) { return /[\u0980-\u09FF]/.test(s); }
 
-    // Toast Helper
-    function showToast(msg) {
-      toastEl.textContent = msg;
-      toastEl.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2200);
-    }
+    function smartClean(raw) {
+      let t = raw.replace(/\s+/g, " ").trim();
+      if (!t) return "";
 
-    // Navigation Logic
-    function switchView(targetId) {
-      views.forEach(v => v.classList.toggle("active", v.id === targetId));
-      navBtns.forEach(b => b.classList.toggle("active", b.dataset.target === targetId));
-      if (targetId === "viewWritten") {
-        setTimeout(() => writtenEditor.focus(), 120);
-      }
-      if (targetId === "viewSaved") {
-        renderNotes();
-      }
-    }
-
-    navBtns.forEach(btn => {
-      btn.addEventListener("click", () => switchView(btn.dataset.target));
-    });
-
-    goToWrittenQuickBtn.addEventListener("click", () => switchView("viewWritten"));
-
-    // Language Switching
-    function setLanguage(lang) {
-      currentLang = lang;
-      localStorage.setItem("bolitype_lang", lang);
-      langBnBtn.classList.toggle("active", lang === "bn-BD");
-      langEnBtn.classList.toggle("active", lang === "en-US");
-      activeLangBadge.textContent = lang === "bn-BD" ? "ভাষা: বাংলা (bn-BD)" : "Language: English (en-US)";
-
-      if (recognition && isListening) {
-        manualStop = true;
-        recognition.stop();
-        setTimeout(() => {
-          manualStop = false;
-          recognition.lang = currentLang;
-          try { recognition.start(); } catch (_) {}
-        }, 260);
-      }
-      showToast(lang === "bn-BD" ? "বাংলা ভাষা চালু হয়েছে" : "English language active");
-    }
-
-    langBnBtn.addEventListener("click", () => setLanguage("bn-BD"));
-    langEnBtn.addEventListener("click", () => setLanguage("en-US"));
-    setLanguage(currentLang);
-
-    // Sync Draft, Preview & SMS Counter
-    function syncPreviewAndCounters() {
-      const text = writtenEditor.value;
-      voicePreview.textContent = text;
-      localStorage.setItem("bolitype_draft", text);
-
-      const chars = text.length;
-      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-      const isUnicode = /[^\u0000-\u007F]/.test(text);
-      const singleLimit = isUnicode ? 70 : 160;
-      const multiLimit = isUnicode ? 67 : 153;
-      const smsCount = chars === 0 ? 0 : chars <= singleLimit ? 1 : Math.ceil(chars / multiLimit);
-
-      smsCounter.textContent = `${chars} অক্ষর • ${words} শব্দ • ${smsCount} SMS${isUnicode && chars > 0 ? " (Unicode)" : ""}`;
-    }
-
-    writtenEditor.addEventListener("input", syncPreviewAndCounters);
-
-    // Insert Text at Cursor Position
-    function insertAtCursor(textToInsert) {
-      undoSnapshot = writtenEditor.value;
-      const start = writtenEditor.selectionStart ?? writtenEditor.value.length;
-      const end = writtenEditor.selectionEnd ?? writtenEditor.value.length;
-      const before = writtenEditor.value.slice(0, start);
-      const after = writtenEditor.value.slice(end);
-
-      let prefix = "";
-      const isPunctOnly = /^[।,?!.\n]/.test(textToInsert);
-      if (!isPunctOnly && before && !/\s$/.test(before)) {
-        prefix = " ";
+      if (FILTERS.filler) {
+        for (const re of FILLER_PATTERNS) t = t.replace(re, " ");
       }
 
-      const finalInsert = prefix + textToInsert;
-      writtenEditor.value = before + finalInsert + after;
-      const newPos = start + finalInsert.length;
-      writtenEditor.setSelectionRange(newPos, newPos);
-      syncPreviewAndCounters();
-    }
-
-    // Smart Voice Punctuation Formatter
-    function formatVoiceCommands(raw) {
-      if (!voiceCmdToggle.checked) return raw;
-      return raw
-        .replace(/\b(full stop|period)\b/gi, ".")
-        .replace(/\bcomma\b/gi, ",")
-        .replace(/\bquestion mark\b/gi, "?")
-        .replace(/\bexclamation mark\b/gi, "!")
-        .replace(/\bnew line\b/gi, "\n")
-        .replace(/(^|\s)(দাঁড়ি|দাড়ি)(?=\s|$)/g, "।")
-        .replace(/(^|\s)কমা(?=\s|$)/g, ",")
-        .replace(/(^|\s)(প্রশ্নবোধক|জিজ্ঞাসা চিহ্ন)(?=\s|$)/g, "?")
-        .replace(/(^|\s)(নতুন লাইন|নিউ লাইন)(?=\s|$)/g, "\n")
-        .replace(/\s+([।,?!.])/g, "$1");
-    }
-
-    // Quick Punctuation Buttons
-    document.querySelectorAll(".punct-btn[data-insert]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        insertAtCursor(btn.dataset.insert);
-        writtenEditor.focus();
-      });
-    });
-
-    undoBtn.addEventListener("click", () => {
-      if (undoSnapshot !== undefined) {
-        const temp = writtenEditor.value;
-        writtenEditor.value = undoSnapshot;
-        undoSnapshot = temp;
-        syncPreviewAndCounters();
-        showToast("পূর্বের অবস্থায় ফেরানো হয়েছে");
+      if (FILTERS.dedupe) {
+        t = t.replace(/\b(\p{L}+)(\s+\1\b){1,}/gu, "$1");
+        t = t.replace(/\b(\p{L}+\s+\p{L}+)(\s+\1\b){1,}/gu, "$1");
       }
-    });
 
-    // Speech Recognition Setup
-    function updateListeningUI(listening) {
-      isListening = listening;
-      voiceHeroCard.classList.toggle("listening", listening);
-      heroMicBtn.textContent = listening ? "⏹" : "🎤";
-      writtenMicBtn.classList.toggle("recording", listening);
-      writtenMicBtn.textContent = listening ? "⏹ থামান" : "🎤 ভয়েস টাইপ";
+      t = t.replace(/\s+/g, " ").trim();
+      if (!t) return "";
 
-      if (listening) {
-        voiceStatus.textContent = currentLang === "bn-BD" ? "শুনছি (বাংলা)..." : "Listening (English)...";
-      } else {
-        voiceStatus.textContent = "মাইক্রোফোনে ট্যাপ করে বাংলা বা ইংরেজিতে কথা বলুন";
-        heroInterim.textContent = "";
-        writtenInterim.textContent = "";
-        writtenInterim.classList.remove("visible");
-      }
-    }
+      if (FILTERS.punct) {
+        t = t.replace(/\s+([,.!?।])/g, "$1");
+        t = t.replace(/([,.!?।])(?=\S)/g, "$1 ");
 
-    if (!SpeechRecognition) {
-      voiceStatus.textContent = "এই ব্রাউজারে SpeechRecognition সাপোর্ট করে না। অনুগ্রহ করে Google Chrome ব্যবহার করুন।";
-      heroMicBtn.disabled = true;
-      writtenMicBtn.disabled = true;
-    } else {
-      recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-
-      recognition.onstart = () => updateListeningUI(true);
-
-      recognition.onresult = (event) => {
-        let finalTranscript = "";
-        let interimTranscript = "";
-
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const piece = event.results[i][0].transcript;
-          if (event.results[i].isFinal) {
-            finalTranscript += piece + " ";
-          } else {
-            interimTranscript += piece;
-          }
-        }
-
-        if (finalTranscript.trim()) {
-          const formatted = formatVoiceCommands(finalTranscript.trim());
-          insertAtCursor(formatted + (formatted.endsWith("\n") ? "" : " "));
-        }
-
-        heroInterim.textContent = interimTranscript;
-        writtenInterim.textContent = interimTranscript;
-        writtenInterim.classList.toggle("visible", Boolean(interimTranscript.trim()));
-      };
-
-      recognition.onerror = (event) => {
-        if (event.error === "not-allowed") {
-          manualStop = true;
-          updateListeningUI(false);
-          showToast("মাইক্রোফোন পারমিশন দিন!");
-        } else if (event.error !== "no-speech") {
-          voiceStatus.textContent = "ত্রুটি: " + event.error;
-        }
-      };
-
-      recognition.onend = () => {
-        if (!manualStop && isListening) {
-          try {
-            recognition.start();
-          } catch (_) {
-            updateListeningUI(false);
-          }
+        if (isBangla(t)) {
+          if (!/[।?!]$/.test(t)) t += "।";
+          t = t.replace(/\s*।\s*/g, "। ");
         } else {
-          updateListeningUI(false);
-          if (autoCopyToggle.checked && writtenEditor.value.trim()) {
-            navigator.clipboard?.writeText(writtenEditor.value.trim()).then(() => {
-              showToast("থামানো হয়েছে ও অটো-কপি সম্পন্ন!");
-            }).catch(() => {});
-          }
+          t = t.replace(/(^\s*\p{Ll})/u, m => m.toUpperCase());
+          t = t.replace(/([.!?]\s+\p{Ll})/gu, m => m.toUpperCase());
+          if (!/[.!?]$/.test(t)) t += ".";
         }
-      };
+        t = t.replace(/\s+([।.!?,])/g, "$1").replace(/\s{2,}/g, " ").trim();
+      }
+
+      return t;
     }
 
-    function toggleSpeech() {
+    function appendSmart(target, rawFinal) {
+      const cleaned = smartClean(rawFinal);
+      if (!cleaned) return;
+      const cur = target.value;
+      const needSpace = cur && !/[\s\n]$/.test(cur) && !/^[.,!?।]/.test(cleaned);
+      target.value = cur + (needSpace ? " " : "") + cleaned + " ";
+      target.scrollTop = target.scrollHeight;
+    }
+
+    function createRecognizer({ onStart, onResult, onError, onEnd }) {
+      const rec = new SpeechRecognition();
+      rec.continuous = true;
+      rec.interimResults = true;
+      rec.maxAlternatives = 1;
+      rec.onstart  = onStart;
+      rec.onresult = onResult;
+      rec.onerror  = onError;
+      rec.onend    = onEnd;
+      return rec;
+    }
+
+    /* ============================================================
+       MAIN APP RECOGNIZER
+       ============================================================ */
+    if (!SpeechRecognition) {
+      statusEl.textContent = "এই ব্রাউজার/WebView-এ SpeechRecognition সাপোর্ট নেই। Chrome ব্যবহার করুন।";
+      toggleBtn.disabled = true;
+    } else {
+      recognition = createRecognizer({
+        onStart: () => {
+          isListening = true;
+          toggleBtn.textContent = "⏹ বন্ধ করুন";
+          toggleBtn.classList.add("recording");
+          statusEl.innerHTML = `শুনছি (<b>${langSelect.value}</b>)...`;
+        },
+        onResult: (event) => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const r = event.results[i];
+            if (r.isFinal) appendSmart(outputEl, r[0].transcript);
+            else interim += r[0].transcript;
+          }
+          interimEl.textContent = interim;
+        },
+        onError: (event) => {
+          statusEl.textContent = "ত্রুটি: " + event.error;
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            manualStop = true; isListening = false;
+            toggleBtn.textContent = "🎤 শুরু করুন";
+            toggleBtn.classList.remove("recording");
+          }
+        },
+        onEnd: () => {
+          interimEl.textContent = "";
+          if (!manualStop && isListening) {
+            try { recognition.lang = langSelect.value; recognition.start(); } catch (_) {}
+          } else {
+            isListening = false;
+            toggleBtn.textContent = "🎤 শুরু করুন";
+            toggleBtn.classList.remove("recording");
+            statusEl.textContent = "বন্ধ করা হয়েছে।";
+          }
+        }
+      });
+    }
+
+    toggleBtn.addEventListener("click", () => {
       if (!recognition) return;
       if (!isListening) {
         manualStop = false;
-        recognition.lang = currentLang;
-        try {
-          recognition.start();
-        } catch (_) {}
+        recognition.lang = langSelect.value;
+        recognition.start();
       } else {
         manualStop = true;
         recognition.stop();
       }
-    }
-
-    heroMicBtn.addEventListener("click", toggleSpeech);
-    writtenMicBtn.addEventListener("click", toggleSpeech);
-
-    // Copy / Clear / Save Helpers
-    async function copyText() {
-      const txt = writtenEditor.value.trim();
-      if (!txt) return showToast("কপি করার মতো কোনো লেখা নেই");
-      await navigator.clipboard.writeText(txt);
-      showToast("লেখা কপি করা হয়েছে!");
-    }
-
-    function clearText() {
-      if (!writtenEditor.value) return;
-      undoSnapshot = writtenEditor.value;
-      writtenEditor.value = "";
-      syncPreviewAndCounters();
-      showToast("মুছে ফেলা হয়েছে (Written ট্যাবে Undo করতে পারবেন)");
-    }
-
-    function saveNote() {
-      const txt = writtenEditor.value.trim();
-      if (!txt) return showToast("সেভ করার আগে কিছু বলুন বা লিখুন");
-      savedNotes.unshift({
-        id: Date.now(),
-        text: txt,
-        date: new Date().toLocaleString("bn-BD")
-      });
-      localStorage.setItem("bolitype_notes", JSON.stringify(savedNotes.slice(0, 50)));
-      showToast("নোটটি সেভ করা হয়েছে!");
-    }
-
-    document.getElementById("voiceCopyBtn").addEventListener("click", copyText);
-    document.getElementById("writtenCopyBtn").addEventListener("click", copyText);
-    document.getElementById("voiceClearBtn").addEventListener("click", clearText);
-    document.getElementById("writtenClearBtn").addEventListener("click", clearText);
-    document.getElementById("voiceSaveBtn").addEventListener("click", saveNote);
-    document.getElementById("writtenSaveBtn").addEventListener("click", saveNote);
-
-    // Send SMS, WhatsApp & Share
-    document.getElementById("sendSmsBtn").addEventListener("click", () => {
-      const body = writtenEditor.value.trim();
-      if (!body) return showToast("SMS পাঠানোর আগে কিছু লিখুন বা বলুন");
-      const phone = smsPhone.value.trim().replace(/\s+/g, "");
-      const uri = phone
-        ? `sms:${encodeURIComponent(phone)}?body=${encodeURIComponent(body)}`
-        : `sms:?body=${encodeURIComponent(body)}`;
-      window.location.href = uri;
     });
 
-    document.getElementById("sendWaBtn").addEventListener("click", () => {
-      const body = writtenEditor.value.trim();
-      if (!body) return showToast("পাঠানোর আগে কিছু লিখুন বা বলুন");
-      window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, "_blank", "noopener");
-    });
-
-    document.getElementById("shareBtn").addEventListener("click", async () => {
-      const body = writtenEditor.value.trim();
-      if (!body) return showToast("শেয়ার করার আগে কিছু লিখুন বা বলুন");
-      if (navigator.share) {
-        try {
-          await navigator.share({ text: body });
-        } catch (_) {}
-      } else {
-        await copyText();
+    langSelect.addEventListener("change", () => {
+      if (recognition && isListening) {
+        recognition.stop();
+        setTimeout(() => {
+          manualStop = false;
+          recognition.lang = langSelect.value;
+          recognition.start();
+        }, 250);
       }
     });
 
-    // Saved Notes Renderer
-    function renderNotes() {
-      notesList.innerHTML = "";
-      if (savedNotes.length === 0) {
-        const empty = document.createElement("div");
-        empty.style.color = "var(--muted)";
-        empty.style.fontSize = "0.9rem";
-        empty.textContent = "এখনো কোনো নোট সেভ করা হয়নি।";
-        notesList.appendChild(empty);
-        return;
-      }
-
-      savedNotes.forEach(note => {
-        const item = document.createElement("div");
-        item.className = "note-item";
-
-        const txt = document.createElement("div");
-        txt.className = "note-text";
-        txt.textContent = note.text;
-
-        const footer = document.createElement("div");
-        footer.className = "note-footer";
-
-        const dateSpan = document.createElement("span");
-        dateSpan.textContent = note.date;
-
-        const actions = document.createElement("div");
-        actions.className = "note-actions";
-
-        const loadBtn = document.createElement("button");
-        loadBtn.className = "mini-btn";
-        loadBtn.textContent = "✍️ এডিট/SMS";
-        loadBtn.onclick = () => {
-          undoSnapshot = writtenEditor.value;
-          writtenEditor.value = note.text;
-          syncPreviewAndCounters();
-          switchView("viewWritten");
-        };
-
-        const cpBtn = document.createElement("button");
-        cpBtn.className = "mini-btn";
-        cpBtn.textContent = "Copy";
-        cpBtn.onclick = async () => {
-          await navigator.clipboard.writeText(note.text);
-          showToast("কপি হয়েছে!");
-        };
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "mini-btn";
-        delBtn.textContent = "মুছুন";
-        delBtn.onclick = () => {
-          savedNotes = savedNotes.filter(n => n.id !== note.id);
-          localStorage.setItem("bolitype_notes", JSON.stringify(savedNotes));
-          renderNotes();
-        };
-
-        actions.append(loadBtn, cpBtn, delBtn);
-        footer.append(dateSpan, actions);
-        item.append(txt, footer);
-        notesList.appendChild(item);
-      });
-    }
-
-    document.getElementById("clearAllNotesBtn").addEventListener("click", () => {
-      savedNotes = [];
-      localStorage.removeItem("bolitype_notes");
-      renderNotes();
-      showToast("সব নোট মুছে ফেলা হয়েছে");
+    copyBtn.addEventListener("click", async () => {
+      if (!outputEl.value) return;
+      try { await navigator.clipboard.writeText(outputEl.value); } catch (_) {}
+      statusEl.textContent = "Text কপি হয়েছে।";
     });
 
-    // Service Worker
+    clearBtn.addEventListener("click", () => {
+      outputEl.value = ""; interimEl.textContent = "";
+      statusEl.textContent = "Clear করা হয়েছে।";
+    });
+
+    document.getElementById("filterChips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".chip");
+      if (!chip) return;
+      const key = chip.dataset.filter;
+      FILTERS[key] = !FILTERS[key];
+      chip.classList.toggle("on", FILTERS[key]);
+    });
+
+    /* ============================================================
+       HANDS-FREE FLOATING POPUP (Always On + Resizable + Draggable)
+       ============================================================ */
+    const fab        = document.getElementById("fab");
+    const panel      = document.getElementById("panel");
+    const panelHead  = document.getElementById("panelHead");
+    const panelClose = document.getElementById("panelClose");
+    const panelCollapse = document.getElementById("panelCollapse");
+    const panelDot   = document.getElementById("panelDot");
+    const panelOut   = document.getElementById("panelOutput");
+    const panelMic   = document.getElementById("panelMic");
+    const panelCopy  = document.getElementById("panelCopy");
+    const panelClear = document.getElementById("panelClear");
+    const panelSend  = document.getElementById("panelSend");
+    const panelHint  = document.getElementById("panelHint");
+    const resizeHandle = document.getElementById("resizeHandle");
+    const modeBtns   = document.querySelectorAll(".mode-btn");
+
+    let currentMode = "sms";
+    let panelRec = null;
+    let panelListening = false;
+    let panelManualStop = false;
+
+    const MODE_HINTS = {
+      sms:      "SMS মোড: লেখা হয়ে গেলে <b>Send</b> চাপলে SMS অ্যাপ খুলবে।",
+      whatsapp: "WhatsApp মোড: <b>Send</b> চাপলে WhatsApp খুলে মেসেজ পাঠাবে।",
+      reply:    "Reply মোড: শুধু উত্তর লেখা তৈরি হবে — কপি করে যেকোনো জায়গায় পাঠান।",
+      post:     "Post মোড: সোশ্যাল পোস্ট লেখা তৈরি হবে।",
+      fb:       "Facebook মোড: <b>Send</b> চাপলে Facebook শেয়ার খুলবে।",
+      note:     "Note মোড: যেকোনো নোট লেখার জন্য।"
+    };
+
+    /* ---------- Persistence keys ---------- */
+    const LS_POS  = "voicePopup.pos.v1";
+    const LS_SIZE = "voicePopup.size.v1";
+    const LS_OPEN = "voicePopup.open.v1";
+
+    function savePos() {
+      const r = panel.getBoundingClientRect();
+      localStorage.setItem(LS_POS, JSON.stringify({ left: r.left, top: r.top }));
+    }
+    function saveSize() {
+      const r = panel.getBoundingClientRect();
+      localStorage.setItem(LS_SIZE, JSON.stringify({ w: r.width, h: r.height }));
+    }
+
+    function restoreLayout() {
+      try {
+        const pos = JSON.parse(localStorage.getItem(LS_POS) || "null");
+        const size = JSON.parse(localStorage.getItem(LS_SIZE) || "null");
+        if (size) {
+          panel.style.width  = Math.max(220, Math.min(window.innerWidth  - 20, size.w)) + "px";
+          panel.style.height = Math.max(90,  Math.min(window.innerHeight - 20, size.h)) + "px";
+        }
+        if (pos) {
+          const maxL = window.innerWidth  - 60;
+          const maxT = window.innerHeight - 60;
+          panel.style.left = Math.max(0, Math.min(maxL, pos.left)) + "px";
+          panel.style.top  = Math.max(0, Math.min(maxT, pos.top))  + "px";
+          panel.style.right = "auto";
+          panel.style.bottom = "auto";
+        }
+      } catch (_) {}
+    }
+    restoreLayout();
+
+    /* ---------- Open / Close / Collapse ---------- */
+    function openPanel() {
+      panel.style.display = "flex";
+      panel.classList.remove("collapsed");
+      panel.classList.remove("open"); // ensure state reset
+      panel.classList.add("open");
+      fab.style.display = "none";
+      if (!panelRec && SpeechRecognition) initPanelRecognizer();
+      if (panelRec && !panelListening) startPanelMic();
+      localStorage.setItem(LS_OPEN, "1");
+    }
+
+    function closePanel() {
+      panel.style.display = "none";
+      panel.classList.remove("open");
+      fab.style.display = "flex";
+      stopPanelMic();
+      localStorage.setItem(LS_OPEN, "0");
+    }
+
+    function toggleCollapse() {
+      panel.classList.toggle("collapsed");
+      if (panel.classList.contains("collapsed")) stopPanelMic();
+    }
+
+    fab.addEventListener("click", openPanel);
+    panelClose.addEventListener("click", closePanel);
+    panelCollapse.addEventListener("click", toggleCollapse);
+
+    /* ---------- Always on: show panel on page load ---------- */
+    // First load: open. After that: remember user's last state (open if they left it open).
+    const savedOpen = localStorage.getItem(LS_OPEN);
+    if (savedOpen === "0") {
+      // user explicitly closed last time → show only FAB, but still clickable
+      panel.style.display = "none";
+      fab.style.display = "flex";
+    } else {
+      panel.style.display = "flex";
+      panel.classList.add("open");
+      fab.style.display = "none";
+    }
+    // Init recognizer early so panel can start listening
+    if (SpeechRecognition) initPanelRecognizer();
+
+    /* ---------- Panel recognizer ---------- */
+    function initPanelRecognizer() {
+      if (panelRec) return;
+      panelRec = createRecognizer({
+        onStart: () => {
+          panelListening = true;
+          panelMic.textContent = "⏹ থামুন";
+          panelMic.classList.add("recording");
+          panelDot.classList.add("rec");
+          fab.classList.add("rec");
+        },
+        onResult: (event) => {
+          let interim = "";
+          for (let i = event.resultIndex; i < event.results.length; i++) {
+            const r = event.results[i];
+            if (r.isFinal) appendSmart(panelOut, r[0].transcript);
+            else interim += r[0].transcript;
+          }
+          if (interim) panelHint.innerHTML = `<i>${interim}</i>`;
+          else panelHint.innerHTML = MODE_HINTS[currentMode] || "";
+        },
+        onError: (event) => {
+          panelHint.innerHTML = "ত্রুটি: " + event.error;
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            panelManualStop = true; panelListening = false;
+            panelMic.textContent = "🎤 বলুন";
+            panelMic.classList.remove("recording");
+            panelDot.classList.remove("rec");
+            fab.classList.remove("rec");
+          }
+        },
+        onEnd: () => {
+          if (!panelManualStop && panelListening) {
+            try { panelRec.lang = langSelect.value; panelRec.start(); } catch (_) {}
+          } else {
+            panelListening = false;
+            panelMic.textContent = "🎤 বলুন";
+            panelMic.classList.remove("recording");
+            panelDot.classList.remove("rec");
+            fab.classList.remove("rec");
+          }
+        }
+      });
+      panelRec.lang = langSelect.value;
+    }
+
+    function startPanelMic() {
+      if (!panelRec) initPanelRecognizer();
+      panelManualStop = false;
+      panelRec.lang = langSelect.value;
+      try { panelRec.start(); } catch (_) {}
+    }
+    function stopPanelMic() {
+      if (panelRec && panelListening) {
+        panelManualStop = true;
+        panelRec.stop();
+      }
+    }
+
+    panelMic.addEventListener("click", () => {
+      if (!panelRec) return;
+      if (!panelListening) startPanelMic();
+      else stopPanelMic();
+    });
+
+    panelCopy.addEventListener("click", async () => {
+      if (!panelOut.value) return;
+      try { await navigator.clipboard.writeText(panelOut.value); } catch (_) {}
+      panelHint.textContent = "কপি হয়েছে ✅";
+    });
+
+    panelClear.addEventListener("click", () => {
+      panelOut.value = "";
+      panelHint.innerHTML = MODE_HINTS[currentMode] || "";
+    });
+
+    panelSend.addEventListener("click", () => {
+      let text = panelOut.value.trim();
+      if (!text) { panelHint.textContent = "আগে কিছু লিখুন/বলুন।"; return; }
+      text = smartClean(text);
+
+      if (currentMode === "sms") {
+        window.location.href = "sms:?body=" + encodeURIComponent(text);
+      } else if (currentMode === "whatsapp") {
+        window.location.href = "https://wa.me/?text=" + encodeURIComponent(text);
+      } else if (currentMode === "fb") {
+        window.location.href =
+          "https://www.facebook.com/sharer/sharer.php?u=" +
+          encodeURIComponent(location.href) +
+          "&quote=" + encodeURIComponent(text);
+      } else if (currentMode === "reply" || currentMode === "post" || currentMode === "note") {
+        navigator.clipboard.writeText(text).catch(() => {});
+        panelHint.innerHTML = "কপি হয়েছে ✅ — যেকোনো চ্যাটে পেস্ট করুন।";
+      }
+    });
+
+    function setMode(mode) {
+      currentMode = mode;
+      modeBtns.forEach(b => b.classList.toggle("active", b.dataset.mode === mode));
+      panelHint.innerHTML = MODE_HINTS[mode] || "";
+    }
+    modeBtns.forEach(b => b.addEventListener("click", () => setMode(b.dataset.mode)));
+
+    /* ---------- Drag panel by header (pointer events, touch-friendly) ---------- */
+    (function makeDraggable() {
+      let dragging = false, sx = 0, sy = 0, rx = 0, ry = 0;
+      panelHead.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button")) return;
+        dragging = true;
+        const rect = panel.getBoundingClientRect();
+        panel.style.left = rect.left + "px";
+        panel.style.top = rect.top + "px";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        sx = e.clientX; sy = e.clientY;
+        rx = rect.left; ry = rect.top;
+        panelHead.setPointerCapture(e.pointerId);
+      });
+      panelHead.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const nx = rx + (e.clientX - sx);
+        const ny = ry + (e.clientY - sy);
+        panel.style.left = Math.max(0, Math.min(window.innerWidth - 60, nx)) + "px";
+        panel.style.top  = Math.max(0, Math.min(window.innerHeight - 60, ny)) + "px";
+      });
+      const finish = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        try { panelHead.releasePointerCapture(e.pointerId); } catch (_) {}
+        savePos();
+      };
+      panelHead.addEventListener("pointerup", finish);
+      panelHead.addEventListener("pointercancel", finish);
+    })();
+
+    /* ---------- Resize by bottom-right handle (pointer events) ---------- */
+    (function makeResizable() {
+      let resizing = false, sx = 0, sy = 0, sw = 0, sh = 0, sl = 0, st = 0;
+      resizeHandle.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        resizing = true;
+        document.body.classList.add("resizing");
+        const rect = panel.getBoundingClientRect();
+        // Make sure we have explicit left/top so it doesn't "flip"
+        panel.style.left = rect.left + "px";
+        panel.style.top = rect.top + "px";
+        panel.style.right = "auto";
+        panel.style.bottom = "auto";
+        sx = e.clientX; sy = e.clientY;
+        sw = rect.width; sh = rect.height;
+        sl = rect.left; st = rect.top;
+        resizeHandle.setPointerCapture(e.pointerId);
+      });
+      resizeHandle.addEventListener("pointermove", (e) => {
+        if (!resizing) return;
+        // We're dragging the bottom-right corner, so width/height grow with delta
+        const maxW = window.innerWidth  - sl - 4;
+        const maxH = window.innerHeight - st - 4;
+        const nw = Math.max(220, Math.min(maxW, sw + (e.clientX - sx)));
+        const nh = Math.max(90,  Math.min(maxH, sh + (e.clientY - sy)));
+        panel.style.width  = nw + "px";
+        panel.style.height = nh + "px";
+      });
+      const finish = (e) => {
+        if (!resizing) return;
+        resizing = false;
+        document.body.classList.remove("resizing");
+        try { resizeHandle.releasePointerCapture(e.pointerId); } catch (_) {}
+        saveSize();
+      };
+      resizeHandle.addEventListener("pointerup", finish);
+      resizeHandle.addEventListener("pointercancel", finish);
+    })();
+
+    /* ---------- Keep panel inside viewport on resize/orientation change ---------- */
+    window.addEventListener("resize", () => {
+      const r = panel.getBoundingClientRect();
+      let l = r.left, t = r.top;
+      let w = r.width, h = r.height;
+      const vw = window.innerWidth, vh = window.innerHeight;
+      if (w > vw - 8)  w = vw - 8;
+      if (h > vh - 8)  h = vh - 8;
+      if (l + w > vw - 4) l = Math.max(0, vw - w - 4);
+      if (t + h > vh - 4) t = Math.max(0, vh - h - 4);
+      panel.style.width = w + "px";
+      panel.style.height = h + "px";
+      panel.style.left = l + "px";
+      panel.style.top  = t + "px";
+      panel.style.right = "auto";
+      panel.style.bottom = "auto";
+    });
+
+    /* ---------- PWA service worker ---------- */
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
       });
     }
+
+    window.addEventListener("message", (e) => {
+      if (e.data && e.data.action === "open-voice") openPanel();
+    });
+
+    const urlMode = new URLSearchParams(location.search).get("mode");
+    if (urlMode && MODE_HINTS[urlMode]) { setMode(urlMode); openPanel(); }
   </script>
 </body>
 </html>

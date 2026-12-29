@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Bangla & English Voice Typing</title>
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --danger: #ef4444;
+      --border: #334155;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.35rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    select, button {
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    select {
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button {
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+    }
+
+    button.recording {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .status {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 260px;
+      resize: vertical;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    .interim {
+      min-height: 24px;
+      color: var(--muted);
+      font-style: italic;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <h1>Bangla &amp; English Voice Typing</h1>
+
+    <div class="controls">
+      <label for="langSelect">ভাষা:</label>
+      <select id="langSelect">
+        <option value="bn-BD">বাংলা (bn-BD)</option>
+        <option value="en-US">English (en-US)</option>
+      </select>
+
+      <button id="toggleBtn" type="button">🎤 শুরু করুন</button>
+      <button id="copyBtn" class="secondary" type="button">Copy</button>
+      <button id="clearBtn" class="secondary" type="button">Clear</button>
+    </div>
+
+    <div id="status" class="status">Ready — মাইক্রোফোন চালু করে কথা বলুন।</div>
+    <div id="interim" class="interim"></div>
+    <textarea id="output" placeholder="এখানে আপনার কথা লেখা হয়ে যাবে..."></textarea>
+  </main>
+
+  <script>
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const toggleBtn = document.getElementById("toggleBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const langSelect = document.getElementById("langSelect");
+    const statusEl = document.getElementById("status");
+    const interimEl = document.getElementById("interim");
+    const outputEl = document.getElementById("output");
+
+    let recognition = null;
+    let isListening = false;
+    let manualStop = false;
+
+    if (!SpeechRecognition) {
+      statusEl.textContent = "এই ব্রাউজার বা WebView-এ SpeechRecognition সাপোর্ট করছে না।";
+      toggleBtn.disabled = true;
+    } else {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onstart = () => {
+        isListening = true;
+        toggleBtn.textContent = "⏹ বন্ধ করুন";
+        toggleBtn.classList.add("recording");
+        statusEl.textContent = `শুনছি (${langSelect.value})...`;
+      };
+
+      recognition.onresult = (event) => {
+        let finalText = "";
+        let interimText = "";
+
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript;
+          if (event.results[i].isFinal) {
+            finalText += transcript + " ";
+          } else {
+            interimText += transcript;
+          }
+        }
+
+        if (finalText) {
+          const current = outputEl.value;
+          const spacer = current && !current.endsWith(" ") && !current.endsWith("\n") ? " " : "";
+          outputEl.value = current + spacer + finalText.trim() + " ";
+        }
+        interimEl.textContent = interimText;
+      };
+
+      recognition.onerror = (event) => {
+        statusEl.textContent = "ত্রুটি: " + event.error;
+        if (event.error === "not-allowed") {
+          manualStop = true;
+          isListening = false;
+          toggleBtn.textContent = "🎤 শুরু করুন";
+          toggleBtn.classList.remove("recording");
+        }
+      };
+
+      recognition.onend = () => {
+        interimEl.textContent = "";
+        if (!manualStop && isListening) {
+          try {
+            recognition.start();
+          } catch (_) {}
+        } else {
+          isListening = false;
+          toggleBtn.textContent = "🎤 শুরু করুন";
+          toggleBtn.classList.remove("recording");
+          statusEl.textContent = "বন্ধ করা হয়েছে।";
+        }
+      };
+    }
+
+    toggleBtn.addEventListener("click", () => {
+      if (!recognition) return;
+      if (!isListening) {
+        manualStop = false;
+        recognition.lang = langSelect.value;
+        recognition.start();
+      } else {
+        manualStop = true;
+        recognition.stop();
+      }
+    });
+
+    langSelect.addEventListener("change", () => {
+      if (recognition && isListening) {
+        recognition.stop();
+        setTimeout(() => {
+          manualStop = false;
+          recognition.lang = langSelect.value;
+          recognition.start();
+        }, 250);
+      }
+    });
+
+    copyBtn.addEventListener("click", async () => {
+      if (!outputEl.value) return;
+      await navigator.clipboard.writeText(outputEl.value);
+      statusEl.textContent = "Text কপি হয়েছে।";
+    });
+
+    clearBtn.addEventListener("click", () => {
+      outputEl.value = "";
+      interimEl.textContent = "";
+      statusEl.textContent = "Clear করা হয়েছে।";
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
